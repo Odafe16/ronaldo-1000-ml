@@ -13,6 +13,7 @@ import pandas as pd
 from app.services.goal_predictor import GoalPredictor
 from app.services.recursive_features import build_recursive_features
 from app.services.schedule_features import build_schedule_features
+from app.services.static_features import build_static_features
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,11 +31,12 @@ def load_fixture_artifacts():
 
 
 def build_fixture_features(fixture, state, static_cache):
-    fixture_id = fixture["fixture_id"]
     fixture_date = pd.Timestamp(fixture["date"])
-
-    if fixture_id not in static_cache:
-        raise ValueError(f"No static features for fixture: {fixture_id}")
+    
+    static = build_static_features(
+        fixture=fixture,
+        static_cache=static_cache,
+    )
 
     recursive = build_recursive_features(
         state=state,
@@ -52,7 +54,7 @@ def build_fixture_features(fixture, state, static_cache):
     )
 
     feature_row = {
-        **static_cache[fixture_id],
+        **static,
         **scheduling,
         **recursive,
     }
